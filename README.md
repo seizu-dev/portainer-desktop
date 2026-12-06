@@ -38,7 +38,7 @@ wsl -d Ubuntu-24.04 docker info
 
 ## Installation
 
-1. Download the latest `Portainer Desktop_<version>_x64-setup.exe` from [Releases](https://github.com/seizu-dev/portainer-desktop/releases).
+1. Download the latest `Portainer.Desktop_<version>_x64-setup.exe` from [Releases](https://github.com/seizu-dev/portainer-desktop/releases).
 2. Run the installer.
 3. Start **Portainer Desktop** from the Start menu.
 
