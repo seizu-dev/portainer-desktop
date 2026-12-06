@@ -1,0 +1,6 @@
+node_modules/
+src-tauri/target/
+src-tauri/gen/
+
+# Claude Code 設定（.claude/ 内の別リポジトリで管理）
+.claude/

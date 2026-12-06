@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "ローカルページ（起動画面・設定画面）だけに IPC を許可する。remote URL を列挙していないので、Portainer のページからは IPC を呼べない。",
+  "windows": ["main", "settings"],
+  "permissions": ["core:default"]
+}

@@ -1,0 +1,27 @@
+[package]
+name = "portainer-desktop"
+version = "0.1.0"
+description = "Local Portainer wrapper that runs Portainer only while the app is open"
+edition = "2024"
+
+[lib]
+name = "portainer_desktop_lib"
+
+[dependencies]
+bcrypt = "0.19.3"
+keyring = "4.2.0"
+rand = "0.10.4"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+tauri = { version = "2", features = [] }
+tauri-plugin-single-instance = "2"
+tokio = { version = "1.54.1", features = ["process", "io-util", "net", "time", "sync", "macros"] }
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true

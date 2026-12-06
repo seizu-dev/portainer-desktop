@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>設定 - Portainer Desktop</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="settings">
+  <form id="form" novalidate>
+    <h1>設定</h1>
+
+    <label for="distro">WSL ディストリビューション</label>
+    <select id="distro" name="distro" required></select>
+    <p class="hint">Docker が動いているディストリビューション</p>
+
+    <label for="image">Portainer イメージ</label>
+    <input id="image" name="image" type="text" spellcheck="false" required>
+
+    <label for="container">コンテナ名</label>
+    <input id="container" name="container" type="text" spellcheck="false" required>
+
+    <label for="volume">データボリューム名</label>
+    <input id="volume" name="volume" type="text" spellcheck="false" required>
+    <p class="hint">変更すると別のデータになります。元のデータは元のボリュームに残ります。</p>
+
+    <p id="error" class="error" role="alert" hidden></p>
+
+    <div class="actions">
+      <button id="defaults" type="button" class="secondary">既定値に戻す</button>
+      <span class="spacer"></span>
+      <button id="cancel" type="button">キャンセル</button>
+      <button id="save" type="submit" class="primary">保存して再起動</button>
+    </div>
+  </form>
+  <script src="settings.js"></script>
+</body>
+</html>
