@@ -1,0 +1,21 @@
+# Release を公開したときに、winget-pkgs へ新しいバージョンのマニフェストの PR を出す
+# release.yml が作るのはドラフトなので、手動で公開（released）した時点で動かす。
+# ドラフトの間はインストーラが公開されておらず、winget 側から取得できないため。
+name: Publish to WinGet
+
+on:
+  release:
+    types: [released]
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: vedantmgoyal9/winget-releaser@v2
+        with:
+          identifier: seizu-dev.PortainerDesktop
+          installers-regex: '_x64-setup\.exe$'
+          # winget-pkgs の fork は本リポジトリの org（seizu-dev）ではなく個人アカウント側にある
+          fork-user: surface0
+          # classic PAT（public_repo / workflow）。GITHUB_TOKEN では他リポジトリへ PR を出せない
+          token: ${{ secrets.WINGET_TOKEN }}
