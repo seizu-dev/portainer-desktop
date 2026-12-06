@@ -1,0 +1,59 @@
+# v* タグの push で NSIS インストーラをビルドし、ドラフトの Release に添付する
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # タグとアプリのバージョンがずれたまま配布しないよう、3 か所すべてと照合する
+      - name: バージョンの一致を確認
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}" -replace '^v', ''
+          $versions = [ordered]@{
+            'src-tauri/tauri.conf.json' = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+            'package.json'              = (Get-Content package.json -Raw | ConvertFrom-Json).version
+            'src-tauri/Cargo.toml'      = ((Select-String -Path src-tauri/Cargo.toml -Pattern '^version\s*=\s*"([^"]+)"' | Select-Object -First 1).Matches[0].Groups[1].Value)
+          }
+          $failed = $false
+          foreach ($file in $versions.Keys) {
+            if ($versions[$file] -ne $tag) {
+              Write-Host "::error file=$file::バージョン $($versions[$file]) がタグ $tag と一致しません"
+              $failed = $true
+            }
+          }
+          if ($failed) { exit 1 }
+          Write-Host "バージョン $tag を確認しました"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - run: npm ci
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: Portainer Desktop ${{ github.ref_name }}
+          releaseBody: インストーラ（*-setup.exe）をダウンロードして実行してください。
+          releaseDraft: true
+          prerelease: false
