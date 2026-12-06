@@ -10,7 +10,9 @@ use std::net::TcpListener;
 use std::sync::atomic::{AtomicBool, Ordering::SeqCst};
 use std::sync::{Mutex, OnceLock};
 use std::time::Duration;
-use tauri::menu::{MenuBuilder, MenuItemBuilder, SubmenuBuilder};
+use tauri::menu::{
+    AboutMetadataBuilder, MenuBuilder, MenuItemBuilder, PredefinedMenuItem, SubmenuBuilder,
+};
 use tauri::webview::PageLoadEvent;
 use tauri::{
     AppHandle, Emitter, Manager, RunEvent, State, Url, WebviewUrl, WebviewWindowBuilder,
@@ -406,7 +408,24 @@ pub fn run() {
                 .separator()
                 .item(&quit_item)
                 .build()?;
-            let menu = MenuBuilder::new(app).item(&file_menu).build()?;
+            // バージョンは tauri.conf.json の version を使い、手書きで二重管理しない。
+            // 標準の About 項目はダイアログ表示まで muda が受け持つので on_menu_event での処理は不要
+            let about_metadata = AboutMetadataBuilder::new()
+                .name(Some("Portainer Desktop"))
+                .version(Some(app.package_info().version.to_string()))
+                .build();
+            let about_item = PredefinedMenuItem::about(
+                app,
+                Some("バージョン情報(&A)..."),
+                Some(about_metadata),
+            )?;
+            let help_menu = SubmenuBuilder::new(app, "ヘルプ(&H)")
+                .item(&about_item)
+                .build()?;
+            let menu = MenuBuilder::new(app)
+                .item(&file_menu)
+                .item(&help_menu)
+                .build()?;
 
             let window = WebviewWindowBuilder::new(app, MAIN, WebviewUrl::App("index.html".into()))
                 .title("Portainer Desktop")
