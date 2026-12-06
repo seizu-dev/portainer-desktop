@@ -71,7 +71,9 @@ impl Config {
             return Err("コンテナ名は英数字で始まり、英数字と _ . - だけを使ってください。".into());
         }
         if !is_docker_name(&self.volume) {
-            return Err("ボリューム名は英数字で始まり、英数字と _ . - だけを使ってください。".into());
+            return Err(
+                "ボリューム名は英数字で始まり、英数字と _ . - だけを使ってください。".into(),
+            );
         }
         Ok(())
     }

@@ -69,7 +69,10 @@ struct AppState {
 }
 
 fn report(app: &AppHandle, message: impl Into<String>, error: bool) {
-    let status = Status { message: message.into(), error };
+    let status = Status {
+        message: message.into(),
+        error,
+    };
     *app.state::<AppState>().status.lock().unwrap() = status.clone();
     let _ = app.emit("status", status);
 }
@@ -103,7 +106,11 @@ async fn startup(app: &AppHandle) -> Result<(), String> {
     let state = app.state::<AppState>();
     let cfg = state.config.lock().unwrap().clone();
 
-    report(app, format!("WSL ({}) の Docker に接続しています…", cfg.distro), false);
+    report(
+        app,
+        format!("WSL ({}) の Docker に接続しています…", cfg.distro),
+        false,
+    );
     let docker = Docker::connect(&cfg.distro).await.map_err(|e| {
         format!(
             "WSL の Docker に接続できません。`systemctl --user status docker` を確認してください。\n{e}"
@@ -155,7 +162,10 @@ async fn startup(app: &AppHandle) -> Result<(), String> {
             }
         }
         let port = started.ok_or_else(|| format!("コンテナを起動できません。\n{last_err}"))?;
-        *running = Some(Running { docker: docker.clone(), container: cfg.container.clone() });
+        *running = Some(Running {
+            docker: docker.clone(),
+            container: cfg.container.clone(),
+        });
         port
     };
 
@@ -166,7 +176,9 @@ async fn startup(app: &AppHandle) -> Result<(), String> {
     let url = format!("http://127.0.0.1:{port}{}", portainer::STATUS_PATH)
         .parse()
         .map_err(|e| format!("URL が不正です: {e}"))?;
-    let window = app.get_webview_window(MAIN).ok_or("メインウィンドウがありません")?;
+    let window = app
+        .get_webview_window(MAIN)
+        .ok_or("メインウィンドウがありません")?;
     window.navigate(url).map_err(|e| e.to_string())?;
     Ok(())
 }
@@ -220,7 +232,10 @@ struct ConfigView {
 
 #[tauri::command]
 fn get_config(state: State<'_, AppState>) -> ConfigView {
-    ConfigView { current: state.config.lock().unwrap().clone(), defaults: Config::default() }
+    ConfigView {
+        current: state.config.lock().unwrap().clone(),
+        defaults: Config::default(),
+    }
 }
 
 #[tauri::command]
@@ -246,7 +261,10 @@ async fn save_config(app: AppHandle, config: Config) -> Result<(), String> {
     config.validate()?;
     let distros = docker::list_distros().await?;
     if !distros.contains(&config.distro) {
-        return Err(format!("WSL ディストリビューション {} が見つかりません。", config.distro));
+        return Err(format!(
+            "WSL ディストリビューション {} が見つかりません。",
+            config.distro
+        ));
     }
 
     let state = app.state::<AppState>();
@@ -273,7 +291,11 @@ async fn save_config(app: AppHandle, config: Config) -> Result<(), String> {
 
     // メインウィンドウを起動画面に戻してから、今のコンテナを止めて起動し直す
     *state.login.lock().unwrap() = None;
-    report(&app, "設定を反映するため Portainer を停止しています…", false);
+    report(
+        &app,
+        "設定を反映するため Portainer を停止しています…",
+        false,
+    );
     if let (Some(w), Some(url)) = (app.get_webview_window(MAIN), state.splash_url.get()) {
         let _ = w.navigate(url.clone());
     }
@@ -363,7 +385,10 @@ pub fn run() {
                 .unwrap_or_default();
             app.manage(AppState {
                 config: Mutex::new(config),
-                status: Mutex::new(Status { message: "準備しています…".into(), error: false }),
+                status: Mutex::new(Status {
+                    message: "準備しています…".into(),
+                    error: false,
+                }),
                 starting: AtomicBool::new(false),
                 shutting_down: AtomicBool::new(false),
                 stopped: AtomicBool::new(false),

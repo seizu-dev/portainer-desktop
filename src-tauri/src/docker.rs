@@ -60,7 +60,10 @@ fn into_result(out: Output) -> Result<String, String> {
 }
 
 async fn output(mut cmd: Command) -> Result<String, String> {
-    let out = cmd.output().await.map_err(|e| format!("wsl.exe を起動できません: {e}"))?;
+    let out = cmd
+        .output()
+        .await
+        .map_err(|e| format!("wsl.exe を起動できません: {e}"))?;
     into_result(out)
 }
 
@@ -85,7 +88,10 @@ impl Docker {
     /// ソケットパスを特定し、daemon に届くことを確認する
     pub async fn connect(distro: &str) -> Result<Self, String> {
         let socket = Self::detect_socket(distro).await?;
-        let docker = Self { distro: distro.to_string(), socket };
+        let docker = Self {
+            distro: distro.to_string(),
+            socket,
+        };
         docker
             .run(&["version", "--format", "{{.Server.Version}}"])
             .await
@@ -96,7 +102,12 @@ impl Docker {
     async fn detect_socket(distro: &str) -> Result<String, String> {
         // ユーザーの現在の context が指すソケットを使う（rootless なら /run/user/<uid>/docker.sock）
         let mut cmd = wsl(distro, "docker");
-        cmd.args(["context", "inspect", "--format", "{{.Endpoints.docker.Host}}"]);
+        cmd.args([
+            "context",
+            "inspect",
+            "--format",
+            "{{.Endpoints.docker.Host}}",
+        ]);
         if let Ok(host) = output(cmd).await {
             if let Some(path) = host.strip_prefix("unix://") {
                 if !path.is_empty() {
@@ -127,14 +138,18 @@ impl Docker {
     }
 
     pub async fn image_exists(&self, image: &str) -> bool {
-        self.run(&["image", "inspect", "--format", "{{.Id}}", image]).await.is_ok()
+        self.run(&["image", "inspect", "--format", "{{.Id}}", image])
+            .await
+            .is_ok()
     }
 
     /// `docker pull` を実行し、出力を 1 行ずつ `on_line` に渡す
     pub async fn pull(&self, image: &str, mut on_line: impl FnMut(String)) -> Result<(), String> {
         let mut cmd = self.docker_cmd(&["pull", image]);
         cmd.stdout(Stdio::piped()).stderr(Stdio::piped());
-        let mut child = cmd.spawn().map_err(|e| format!("wsl.exe を起動できません: {e}"))?;
+        let mut child = cmd
+            .spawn()
+            .map_err(|e| format!("wsl.exe を起動できません: {e}"))?;
         if let Some(stdout) = child.stdout.take() {
             let mut lines = BufReader::new(stdout).lines();
             while let Ok(Some(line)) = lines.next_line().await {
@@ -159,15 +174,24 @@ impl Docker {
         let sock_bind = format!("{}:/var/run/docker.sock", self.socket);
         let data_bind = format!("{volume}:/data");
         self.run(&[
-            "run", "-d", "--rm",
-            "--name", name,
-            "--label", "app=portainer-desktop",
-            "-p", &publish,
-            "-v", &sock_bind,
-            "-v", &data_bind,
+            "run",
+            "-d",
+            "--rm",
+            "--name",
+            name,
+            "--label",
+            "app=portainer-desktop",
+            "-p",
+            &publish,
+            "-v",
+            &sock_bind,
+            "-v",
+            &data_bind,
             image,
-            "-H", "unix:///var/run/docker.sock",
-            "--admin-password", admin_hash,
+            "-H",
+            "unix:///var/run/docker.sock",
+            "--admin-password",
+            admin_hash,
         ])
         .await
     }
