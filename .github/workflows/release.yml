@@ -54,6 +54,18 @@ jobs:
         with:
           tagName: ${{ github.ref_name }}
           releaseName: Portainer Desktop ${{ github.ref_name }}
-          releaseBody: インストーラ（*-setup.exe）をダウンロードして実行してください。
+          # README が英語メインのため英語を先に置き、日本語を併記する
+          releaseBody: |
+            Download and run the installer (`*-setup.exe`).
+
+            - Requires Windows 11 (tested) and WSL 2 with the Docker Engine running in a Linux distribution (default: `Ubuntu-24.04`). See the [README](https://github.com/seizu-dev/portainer-desktop#readme) for details.
+            - The installer is not code-signed, so Windows SmartScreen may show a warning.
+
+            ---
+
+            インストーラ（`*-setup.exe`）をダウンロードして実行してください。
+
+            - Windows 11（動作確認済み）と、Linux ディストリビューション内で Docker Engine が動いている WSL 2 が必要です（既定: `Ubuntu-24.04`）。詳しくは [README](https://github.com/seizu-dev/portainer-desktop/blob/main/README.ja.md) を参照してください。
+            - インストーラはコード署名していないため、Windows SmartScreen の警告が出ることがあります。
           releaseDraft: true
           prerelease: false
