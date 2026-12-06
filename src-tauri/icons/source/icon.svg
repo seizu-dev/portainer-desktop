@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Portainer Desktop アプリアイコンの元データ。npx tauri icon でこのファイルから全サイズを生成する -->
+  <defs>
+    <clipPath id="window">
+      <rect x="152" y="200" width="720" height="600" rx="56"/>
+    </clipPath>
+    <!-- 等角投影の立方体（原点 = 上面の奥の頂点、辺 120）。白い縁で箱同士の境目を見せる -->
+    <g id="cube" stroke="#FFFFFF" stroke-width="10" stroke-linejoin="round">
+      <polygon points="0,0 103.923,60 0,120 -103.923,60" fill="#D9AE62"/>
+      <polygon points="-103.923,60 0,120 0,240 -103.923,180" fill="#B8873A"/>
+      <polygon points="0,120 103.923,60 103.923,180 0,240" fill="#93661E"/>
+    </g>
+  </defs>
+
+  <!-- 背景（山吹色） -->
+  <rect x="32" y="32" width="960" height="960" rx="200" fill="#F8B500"/>
+
+  <!-- ウィンドウ -->
+  <g clip-path="url(#window)">
+    <rect x="152" y="200" width="720" height="600" fill="#FFFFFF"/>
+    <rect x="152" y="200" width="720" height="110" fill="#4A3200"/>
+  </g>
+  <g fill="#F8B500">
+    <circle cx="222" cy="255" r="18"/>
+    <circle cx="282" cy="255" r="18"/>
+    <circle cx="342" cy="255" r="18"/>
+  </g>
+
+  <!-- 積み重なったコンテナ -->
+  <use href="#cube" x="512" y="345"/>
+  <use href="#cube" x="408.077" y="525"/>
+  <use href="#cube" x="615.923" y="525"/>
+</svg>
